@@ -2,7 +2,7 @@
 { lib, python3Packages, qt6, kdePackages, networkmanager, flatpak, dawnReleaseNotes ? ../../whatsnew.json }:
 python3Packages.buildPythonApplication {
   pname = "dawn-welcome";
-  version = "1.0";
+  version = "2.0";
   pyproject = true;
   src = lib.fileset.toSource {
     root = ./.;

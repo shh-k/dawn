@@ -6,12 +6,15 @@
       "NVIDIA graphics cards work out of the box, including laptops with two graphics chips",
       "Older Broadcom Wi-Fi cards and 2016–17 MacBook Pro keyboards now work",
       "Dawn checks your hardware at every start and sets up drivers when it changes",
-      "This window: see what each update changed"
+      "This window: see what each update changed",
+      "Updates download faster: the parts Dawn builds itself come ready-made"
     ],
     "fixed": [
       "Reopening Welcome shows the look, colours and text size you picked"
     ],
-    "changed": [],
+    "changed": [
+      "The App Store is called App Store everywhere, including its own window"
+    ],
     "removed": []
   },
   {
