@@ -13,11 +13,22 @@
       dawnFlakeUrl = "github:shh-k/dawn/release";
 
       # Used by installed machines' /etc/nixos/flake.nix and by our own configs.
+      # The hardware report (nixos-facter) sits beside hardware-configuration.nix in /etc/nixos.
+      # Found here, not in the installed flake.nix, so machines installed before v2 pick it up
+      # through the normal update without anyone editing their flake.
+      facterReport = modules:
+        let
+          candidates = map (m: dirOf m + "/facter.json") (builtins.filter builtins.isPath modules);
+        in
+        lib.findFirst builtins.pathExists null candidates;
+
       mkSystem = { modules ? [ ] }:
+        let report = facterReport modules; in
         lib.nixosSystem {
           inherit system;
           specialArgs = { inherit dawnFlakeUrl; dawn = self; };
-          modules = [ self.nixosModules.default ] ++ modules;
+          modules = [ self.nixosModules.default ] ++ modules
+            ++ lib.optional (report != null) { hardware.facter.reportPath = report; };
         };
     in
     {

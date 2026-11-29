@@ -9,6 +9,10 @@ let
   noNameCfg = (self.lib.mkSystem {
     modules = [ ../hosts/vm.nix { dawn.family.enable = true; } ];
   }).config;
+  # An installed machine: /etc/nixos holds facter.json beside hardware-configuration.nix.
+  installedCfg = (self.lib.mkSystem {
+    modules = [ ./fixtures/installed/hardware-configuration.nix ./fixtures/installed/configuration.nix ];
+  }).config;
   failedAssertions = c: builtins.filter (a: !a.assertion) c.assertions;
   helpEntry = familyCfg.dawn.family.helpDesktopEntry;
   checks = [
@@ -24,6 +28,9 @@ let
     { ok = builtins.any (p: (p.name or "") == "dawn-get-help.desktop") familyCfg.environment.systemPackages; msg = "family on: help entry is in share/applications"; }
     { ok = failedAssertions familyCfg == [ ]; msg = "family with a helper name passes assertions"; }
     { ok = failedAssertions noNameCfg != [ ]; msg = "family without a helper name fails an assertion"; }
+    { ok = installedCfg.hardware.facter.reportPath != null; msg = "mkSystem picks up facter.json beside hardware-configuration.nix"; }
+    { ok = cfg.hardware.facter.reportPath == null; msg = "no facter.json: no reportPath"; }
+    { ok = builtins.isString installedCfg.system.build.toplevel.drvPath; msg = "installed machine with facter.json evaluates (no hostPlatform clash)"; }
   ];
   failed = builtins.filter (c: !c.ok) checks;
 in
