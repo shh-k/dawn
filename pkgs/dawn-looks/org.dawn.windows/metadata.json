@@ -1,0 +1,11 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Id": "org.dawn.windows",
+    "Name": "Dawn — Windows style",
+    "Description": "Taskbar at the bottom, start menu on the left",
+    "License": "GPL-2.0-or-later",
+    "Version": "1.0"
+  },
+  "X-Plasma-APIVersion": "2"
+}

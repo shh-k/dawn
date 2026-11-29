@@ -1,0 +1,11 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Id": "org.dawn.mac",
+    "Name": "Dawn — Mac style",
+    "Description": "Menu bar at the top, dock at the bottom",
+    "License": "GPL-2.0-or-later",
+    "Version": "1.0"
+  },
+  "X-Plasma-APIVersion": "2"
+}

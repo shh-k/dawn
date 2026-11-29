@@ -33,6 +33,7 @@
         compat = import ./tests/compat.nix { inherit self pkgs; };
         updates = import ./tests/updates.nix { inherit self pkgs; };
         undo = import ./tests/undo.nix { inherit self pkgs; };
+        looks = import ./tests/looks.nix { inherit self pkgs; };
       };
     };
 }
