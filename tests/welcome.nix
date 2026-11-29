@@ -32,6 +32,18 @@ pkgs.testers.runNixOSTest {
         machine.screenshot("welcome")
         machine.succeed("pgrep -u demo -f bin/.dawn-welcome-wrapped")  # still running, didn't crash
 
+    with subtest("What's New: menu entry, release notes and the window"):
+        machine.succeed("grep -qx \"Name=What's New in Dawn\" "
+                        "/run/current-system/sw/share/applications/org.dawn.whatsnew.desktop")
+        machine.succeed("grep -q '\"version\"' /run/booted-system/sw/share/dawn/whatsnew.json")
+        machine.succeed("su - demo -c 'DISPLAY=:0 WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000 "
+                        "dawn-whatsnew >/tmp/whatsnew.log 2>&1 &'")
+        machine.wait_until_succeeds("pgrep -u demo -f bin/.dawn-whatsnew-wrapped", timeout=60)
+        machine.sleep(10)
+        machine.screenshot("whatsnew")
+        machine.succeed("pgrep -u demo -f bin/.dawn-whatsnew-wrapped")  # still running, didn't crash
+        machine.succeed("pkill -u demo -f bin/.dawn-whatsnew-wrapped")
+
     with subtest("after setup is finished, the next login does not open it"):
         machine.succeed("su - demo -c 'mkdir -p ~/.local/state/dawn && touch ~/.local/state/dawn/welcome-done'")
         machine.succeed("pkill -u demo -f bin/.dawn-welcome-wrapped")

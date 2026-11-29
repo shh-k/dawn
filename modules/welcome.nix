@@ -6,6 +6,8 @@ let
 in
 {
   environment.systemPackages = [ welcome ];
+  # The update notifier reads the booted system's release notes ("Dawn updated to X").
+  environment.pathsToLink = [ "/share/dawn" ];
   environment.etc."xdg/autostart/dawn-welcome.desktop".text = ''
     [Desktop Entry]
     Type=Application

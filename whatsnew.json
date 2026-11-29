@@ -1,0 +1,27 @@
+[
+  {
+    "version": "2.0",
+    "date": "2026-11-29",
+    "new": [
+      "NVIDIA graphics cards work out of the box, including laptops with two graphics chips",
+      "Older Broadcom Wi-Fi cards and 2016–17 MacBook Pro keyboards now work",
+      "Dawn checks your hardware at every start and sets up drivers when it changes",
+      "This window: see what each update changed"
+    ],
+    "fixed": [
+      "Reopening Welcome shows the look, colours and text size you picked"
+    ],
+    "changed": [],
+    "removed": []
+  },
+  {
+    "version": "1.0",
+    "date": "2026-11-29",
+    "new": [
+      "First release: pick a Windows or Mac look, add apps from the App Store, automatic updates with one-click Undo"
+    ],
+    "fixed": [],
+    "changed": [],
+    "removed": []
+  }
+]

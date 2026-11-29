@@ -29,3 +29,16 @@ def test_no_notify_when_booted_system_unchanged():
 
 def test_first_boot_ever_does_not_notify():
     assert should_notify("/nix/store/a", None) is False
+
+
+from dawn_undo import update_title
+
+
+def test_title_names_the_new_dawn_version():
+    assert update_title("2.0", "1.0") == "Dawn updated to 2.0"
+
+
+def test_title_is_plain_when_version_unchanged_or_unknown():
+    assert update_title("2.0", "2.0") == "Your computer updated"
+    assert update_title("2.0", None) == "Your computer updated"
+    assert update_title(None, "1.0") == "Your computer updated"
