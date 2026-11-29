@@ -25,11 +25,15 @@ def load_main(tmp_path, monkeypatch):
     root = tmp_path / "root"
     (root / "etc/nixos").mkdir(parents=True)
     (root / "etc/nixos/hardware-configuration.nix").write_text("{ ... }: { }\n")
-    writes, progress = {}, []
+    writes, progress, modes = {}, [], {}
 
     def host_env_process_output(argv, _cb, data):
-        assert argv[:2] == ["cp", "/dev/stdin"]
-        writes[argv[2]] = data
+        if argv[:2] == ["cp", "/dev/stdin"]:
+            writes[argv[2]] = data
+        else:  # Dawn's own files are written readable: install -m 0644 /dev/stdin <path>
+            assert argv[:4] == ["install", "-m", "0644", "/dev/stdin"], argv
+            writes[argv[4]] = data
+            modes[argv[4]] = argv[2]
 
     utils = types.SimpleNamespace(
         gettext_path=lambda: None, gettext_languages=lambda: None,
@@ -52,6 +56,7 @@ def load_main(tmp_path, monkeypatch):
     spec = importlib.util.spec_from_file_location("dawn_main_under_test", MAIN)
     main = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(main)
+    main._test_modes = modes
     return main, root, writes, progress
 
 
@@ -89,6 +94,8 @@ def test_online_writes_flake_and_installs_from_iso_copy(tmp_path, monkeypatch):
     flake = writes[os.path.join(str(root), "etc/nixos/flake.nix")]
     assert flake == main.dawn_install.render_flake(main.DAWN_URL)
     assert 'dawn.url = "github:shh-k/dawn/release";' in flake
+    # cp /dev/stdin would copy the pipe's 0600; the flake has no secrets and should be readable.
+    assert main._test_modes[os.path.join(str(root), "etc/nixos/flake.nix")] == "0644"
 
     cfg = writes[os.path.join(str(root), "etc/nixos/configuration.nix")]
     assert "services.displayManager.autoLogin.user = \"ann\";" in cfg
@@ -103,3 +110,11 @@ def test_online_writes_flake_and_installs_from_iso_copy(tmp_path, monkeypatch):
     assert argv[i:i + len(expected)] == expected
     assert argv[i + len(expected):][:2] == ["--log-format", "internal-json"]
     assert main.DAWN_SRC.startswith("/nix/store/")
+
+
+def test_progress_text_says_dawn_not_nixos():
+    """Every status line the installer shows names Dawn (upstream says "Installing NixOS")."""
+    import re
+    src = open(MAIN).read()
+    assert re.findall(r'_\("[^"]*NixOS[^"]*"\)', src) == []
+    assert '_("Installing Dawn.")' in src and '_("Installing Dawn")' in src

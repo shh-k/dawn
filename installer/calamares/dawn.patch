@@ -18,10 +18,21 @@
  _ = gettext.translation(
      "calamares-python",
      localedir=libcalamares.utils.gettext_path(),
-@@ -600,6 +608,12 @@
+@@ -384,7 +392,7 @@
+     return proxyEnv
+ 
+ def pretty_name():
+-    return _("Installing NixOS.")
++    return _("Installing Dawn.")
+ 
+ 
+ status = pretty_name()
+@@ -599,7 +607,13 @@
+     INSTALL_PROGRESS_END = 1.0
  
      global status
-     status = _("Configuring NixOS")
+-    status = _("Configuring NixOS")
++    status = _("Configuring Dawn")
 +
 +    # Dawn: installing downloads the system, so stop early with plain words when offline.
 +    no_net = dawn_install.check_network()
@@ -31,6 +42,15 @@
      libcalamares.job.setprogress(0.01)
  
      ngc_cfg = configparser.ConfigParser()
+@@ -761,7 +775,7 @@
+                         ),
+                     )
+ 
+-    status = _("Configuring NixOS")
++    status = _("Configuring Dawn")
+     libcalamares.job.setprogress(0.03)
+ 
+     cfg += cfgnetwork
 @@ -806,26 +820,7 @@
                  catenate(variables, conf, localeconf.get(conf).split("/")[0])
  
@@ -86,20 +106,31 @@
  
      cfg += cfgpkgs
      # Use firefox as default as a graphical web browser, and add kate to plasma desktop
-@@ -1044,6 +1028,13 @@
+@@ -964,7 +948,7 @@
+         pattern = "@@{key}@@".format(key=key)
+         cfg = cfg.replace(pattern, str(variables[key]))
+ 
+-    status = _("Generating NixOS configuration")
++    status = _("Writing Dawn settings")
+     libcalamares.job.setprogress(0.05)
+ 
+     try:
+@@ -1044,7 +1028,14 @@
      # Write the configuration.nix file
      libcalamares.utils.host_env_process_output(["cp", "/dev/stdin", config], None, cfg)
  
+-    status = _("Installing NixOS")
 +    # Dawn: the system is a flake that follows Dawn's release branch.
 +    libcalamares.utils.host_env_process_output(
-+        ["cp", "/dev/stdin", os.path.join(root_mount_point, "etc/nixos/flake.nix")],
++        ["install", "-m", "0644", "/dev/stdin", os.path.join(root_mount_point, "etc/nixos/flake.nix")],
 +        None,
 +        dawn_install.render_flake(DAWN_URL),
 +    )
 +
-     status = _("Installing NixOS")
++    status = _("Installing Dawn")
      libcalamares.job.setprogress(INSTALL_PROGRESS_START)
  
+     try:
 @@ -1058,12 +1049,9 @@
      # build nixos-install command
      nixosInstallCmd = [ "pkexec" ]
