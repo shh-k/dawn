@@ -37,6 +37,12 @@ def test_install_command_exact():
     ]
 
 
+def test_hardware_report_command_writes_beside_the_flake_as_root():
+    assert dawn_install.hardware_report_command("/mnt", "/nix/store/f/bin/nixos-facter") == [
+        "pkexec", "/nix/store/f/bin/nixos-facter", "-o", "/mnt/etc/nixos/facter.json",
+    ]
+
+
 def runner_saying(text, rc=0):
     calls = []
 

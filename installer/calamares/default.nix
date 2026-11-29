@@ -1,6 +1,7 @@
 # Dawn's Calamares: upstream calamares-nixos with Dawn's NixOS job, branding and wording.
 #   dawnUrl: what the installed flake follows (github:shh-k/dawn/release)
 #   dawnSrc: this Dawn source on the ISO; the install is built from it, so it is exactly what was tested
+#   dawnFacter: nixos-facter binary that writes the installed system's hardware report
 #
 # Three layers, so a Dawn commit never recompiles Calamares:
 #   patched    - Calamares compiled with Dawn's partition-page wording (depends on nothing Dawn-side)
@@ -15,6 +16,7 @@
   symlinkJoin,
   dawnUrl,
   dawnSrc,
+  dawnFacter,
 }:
 let
   extensions = calamares-nixos-extensions.overrideAttrs (old: {
@@ -27,7 +29,8 @@ let
       substituteInPlace $m/main.py \
         --replace-fail @DAWN_MODULE_DIR@ $m \
         --replace-fail @DAWN_URL@ ${dawnUrl} \
-        --replace-fail @DAWN_SRC@ ${dawnSrc}
+        --replace-fail @DAWN_SRC@ ${dawnSrc} \
+        --replace-fail @DAWN_FACTER@ ${dawnFacter}
 
       # No desktop chooser and no unfree page (Dawn decides both); Dawn branding.
       substituteInPlace $out/etc/calamares/settings.conf \

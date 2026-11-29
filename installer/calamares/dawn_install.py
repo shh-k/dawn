@@ -40,6 +40,12 @@ def install_command(root: str, dawn_src: str) -> list[str]:
     ]
 
 
+def hardware_report_command(root: str, facter: str) -> list[str]:
+    """Scan this computer into the new system's /etc/nixos/facter.json (as root, like nixos-install).
+    Dawn's flake reads it to pick drivers the first boot needs: NVIDIA, Broadcom Wi-Fi, Mac keyboards."""
+    return ["pkexec", facter, "-o", os.path.join(root, "etc/nixos/facter.json")]
+
+
 def _run(argv):
     return subprocess.run(argv, capture_output=True, text=True, timeout=30)
 

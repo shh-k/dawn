@@ -25,9 +25,14 @@ def load_main(tmp_path, monkeypatch):
     root = tmp_path / "root"
     (root / "etc/nixos").mkdir(parents=True)
     (root / "etc/nixos/hardware-configuration.nix").write_text("{ ... }: { }\n")
-    writes, progress, modes = {}, [], {}
+    writes, progress, modes, root_cmds = {}, [], {}, []
 
     def host_env_process_output(argv, _cb, data):
+        if argv[0] == "pkexec":  # commands run as root (the hardware scan)
+            root_cmds.append(argv)
+            if getattr(main, "_scan_fails", False):
+                raise subprocess.CalledProcessError(1, argv)
+            return
         if argv[:2] == ["cp", "/dev/stdin"]:
             writes[argv[2]] = data
         else:  # Dawn's own files are written readable: install -m 0644 /dev/stdin <path>
@@ -57,6 +62,7 @@ def load_main(tmp_path, monkeypatch):
     main = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(main)
     main._test_modes = modes
+    main._root_cmds = root_cmds
     return main, root, writes, progress
 
 
@@ -110,6 +116,29 @@ def test_online_writes_flake_and_installs_from_iso_copy(tmp_path, monkeypatch):
     assert argv[i:i + len(expected)] == expected
     assert argv[i + len(expected):][:2] == ["--log-format", "internal-json"]
     assert main.DAWN_SRC.startswith("/nix/store/")
+
+    # The hardware report is written before nixos-install, so the first build has the right drivers.
+    assert main._root_cmds == [main.dawn_install.hardware_report_command(str(root), main.DAWN_FACTER)]
+    assert main.DAWN_FACTER.startswith("/nix/store/") and main.DAWN_FACTER.endswith("/bin/nixos-facter")
+
+
+def test_failed_hardware_scan_still_installs(tmp_path, monkeypatch):
+    main, root, writes, _ = load_main(tmp_path, monkeypatch)
+    main._scan_fails = True
+    monkeypatch.setattr(main.dawn_install, "check_network", lambda: None)
+    monkeypatch.setattr(main.subprocess, "check_output", lambda *a, **k: b"")
+    monkeypatch.setattr(main.subprocess, "getoutput", lambda *a, **k: "26.05.1234")
+    launched = []
+
+    class Proc:
+        stdout = types.SimpleNamespace(readline=lambda: b"")
+
+        def wait(self):
+            return 0
+
+    monkeypatch.setattr(main.subprocess, "Popen", lambda argv, **kw: launched.append(argv) or Proc())
+    assert main.run() is None
+    assert len(main._root_cmds) == 1 and len(launched) == 1
 
 
 def test_progress_text_says_dawn_not_nixos():

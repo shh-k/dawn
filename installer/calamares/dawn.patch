@@ -1,6 +1,6 @@
 --- a/modules/nixos/main.py
 +++ b/modules/nixos/main.py
-@@ -6,9 +6,17 @@
+@@ -6,9 +6,18 @@
  import os
  import subprocess
  import re
@@ -14,11 +14,12 @@
 +
 +DAWN_URL = "@DAWN_URL@"
 +DAWN_SRC = "@DAWN_SRC@"
++DAWN_FACTER = "@DAWN_FACTER@"
 +
  _ = gettext.translation(
      "calamares-python",
      localedir=libcalamares.utils.gettext_path(),
-@@ -384,7 +392,7 @@
+@@ -384,7 +393,7 @@
      return proxyEnv
  
  def pretty_name():
@@ -27,7 +28,7 @@
  
  
  status = pretty_name()
-@@ -599,7 +607,13 @@
+@@ -599,7 +608,13 @@
      INSTALL_PROGRESS_END = 1.0
  
      global status
@@ -42,7 +43,7 @@
      libcalamares.job.setprogress(0.01)
  
      ngc_cfg = configparser.ConfigParser()
-@@ -761,7 +775,7 @@
+@@ -761,7 +776,7 @@
                          ),
                      )
  
@@ -51,7 +52,7 @@
      libcalamares.job.setprogress(0.03)
  
      cfg += cfgnetwork
-@@ -806,26 +820,7 @@
+@@ -806,26 +821,7 @@
                  catenate(variables, conf, localeconf.get(conf).split("/")[0])
  
      # Choose desktop environment
@@ -79,7 +80,7 @@
  
      if (
          gs.value("keyboardLayout") is not None
-@@ -911,23 +906,12 @@
+@@ -911,23 +907,12 @@
          catenate(variables, "username", gs.value("username"))
          catenate(variables, "fullname", fullname)
          catenate(variables, "groups", (" ").join(['"' + s + '"' for s in groups]))
@@ -106,7 +107,7 @@
  
      cfg += cfgpkgs
      # Use firefox as default as a graphical web browser, and add kate to plasma desktop
-@@ -964,7 +948,7 @@
+@@ -964,7 +949,7 @@
          pattern = "@@{key}@@".format(key=key)
          cfg = cfg.replace(pattern, str(variables[key]))
  
@@ -115,7 +116,7 @@
      libcalamares.job.setprogress(0.05)
  
      try:
-@@ -1044,7 +1028,14 @@
+@@ -1044,7 +1029,22 @@
      # Write the configuration.nix file
      libcalamares.utils.host_env_process_output(["cp", "/dev/stdin", config], None, cfg)
  
@@ -126,12 +127,20 @@
 +        None,
 +        dawn_install.render_flake(DAWN_URL),
 +    )
++    # Dawn: scan the hardware into /etc/nixos/facter.json, so the first boot already has the right
++    # drivers (NVIDIA, Broadcom Wi-Fi, Mac keyboards). Not fatal: installed systems rescan every boot.
++    try:
++        libcalamares.utils.host_env_process_output(
++            dawn_install.hardware_report_command(root_mount_point, DAWN_FACTER), None, None
++        )
++    except (subprocess.CalledProcessError, OSError) as e:
++        libcalamares.utils.warning("Dawn: hardware scan failed ({}); first boot will scan".format(e))
 +
 +    status = _("Installing Dawn")
      libcalamares.job.setprogress(INSTALL_PROGRESS_START)
  
      try:
-@@ -1058,12 +1049,9 @@
+@@ -1058,12 +1058,9 @@
      # build nixos-install command
      nixosInstallCmd = [ "pkexec" ]
      nixosInstallCmd.extend(generateProxyStrings())
