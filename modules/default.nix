@@ -2,7 +2,7 @@
 # installer-written configuration.nix, so nothing here sets them.
 { lib, ... }:
 {
-  imports = [ ];
+  imports = [ ./base.nix ];
 
   system.nixos.distroName = "Dawn";
   system.nixos.distroId = "dawn";
