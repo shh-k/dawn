@@ -55,6 +55,7 @@
       checks.${system} = {
         eval = import ./tests/eval.nix { inherit self pkgs lib; };
         hardware = import ./tests/hardware.nix { inherit self pkgs lib; };
+        hardware-detect = import ./tests/hardware-detect.nix { inherit self pkgs; };
         base = import ./tests/base.nix { inherit self pkgs; };
         compat = import ./tests/compat.nix { inherit self pkgs; };
         updates = import ./tests/updates.nix { inherit self pkgs; };
