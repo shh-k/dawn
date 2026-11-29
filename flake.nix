@@ -25,6 +25,8 @@
 
       nixosModules.default = ./modules;
 
+      packages.${system}.dawn-welcome = pkgs.callPackage ./pkgs/dawn-welcome { };
+
       nixosConfigurations.vm = mkSystem { modules = [ ./hosts/vm.nix ]; };
 
       checks.${system} = {
@@ -34,6 +36,7 @@
         updates = import ./tests/updates.nix { inherit self pkgs; };
         undo = import ./tests/undo.nix { inherit self pkgs; };
         looks = import ./tests/looks.nix { inherit self pkgs; };
+        welcome = import ./tests/welcome.nix { inherit self pkgs; };
       };
     };
 }

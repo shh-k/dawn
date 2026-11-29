@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dawn-welcome"
+version = "1.0"
+requires-python = ">=3.11"
+
+[project.scripts]
+dawn-welcome = "dawn_welcome.__main__:main"
+
+[tool.setuptools]
+packages = ["dawn_welcome"]
+
+[tool.setuptools.package-data]
+dawn_welcome = ["qml/*.qml"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
