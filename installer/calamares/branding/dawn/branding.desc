@@ -1,0 +1,37 @@
+# Calamares branding for Dawn. No uploadServer: install logs never leave the computer.
+---
+componentName:  dawn
+welcomeStyleCalamares:   false
+welcomeExpandingLogo:   true
+windowExpanding:    normal
+windowSize: 800px,520px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         Dawn
+    shortProductName:    Dawn
+    version:             1
+    shortVersion:        1
+    versionedName:       Dawn 1
+    shortVersionedName:  Dawn
+    bootloaderEntryName: Dawn
+    productUrl:          https://github.com/shh-k/dawn
+    supportUrl:          https://github.com/shh-k/dawn
+    knownIssuesUrl:      https://github.com/shh-k/dawn/issues
+    releaseNotesUrl:     https://github.com/shh-k/dawn/releases
+
+images:
+    productIcon:         "logo.png"
+    productLogo:         "logo.png"
+    productWelcome:      "logo.png"
+
+style:
+   SidebarBackground:        "#1f2a4d"
+   SidebarText:              "#FFFFFF"
+   SidebarTextCurrent:       "#1f2a4d"
+   SidebarBackgroundCurrent: "#ff8a3d"
+
+slideshow:               "show.qml"
+slideshowAPI: 2

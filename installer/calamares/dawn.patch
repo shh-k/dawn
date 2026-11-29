@@ -1,0 +1,116 @@
+--- a/modules/nixos/main.py
++++ b/modules/nixos/main.py
+@@ -6,9 +6,17 @@
+ import os
+ import subprocess
+ import re
++import sys
+ 
+ import gettext
+ 
++# Dawn: helpers live beside this file (path substituted at build time).
++sys.path.insert(0, "@DAWN_MODULE_DIR@")
++import dawn_install  # noqa: E402
++
++DAWN_URL = "@DAWN_URL@"
++DAWN_SRC = "@DAWN_SRC@"
++
+ _ = gettext.translation(
+     "calamares-python",
+     localedir=libcalamares.utils.gettext_path(),
+@@ -600,6 +608,12 @@
+ 
+     global status
+     status = _("Configuring NixOS")
++
++    # Dawn: installing downloads the system, so stop early with plain words when offline.
++    no_net = dawn_install.check_network()
++    if no_net is not None:
++        return (_("No internet"), no_net)
++
+     libcalamares.job.setprogress(0.01)
+ 
+     ngc_cfg = configparser.ConfigParser()
+@@ -806,26 +820,7 @@
+                 catenate(variables, conf, localeconf.get(conf).split("/")[0])
+ 
+     # Choose desktop environment
+-    if gs.value("packagechooser_packagechooser") == "gnome":
+-        cfg += cfggnome
+-    elif gs.value("packagechooser_packagechooser") == "plasma6":
+-        cfg += cfgplasma6
+-    elif gs.value("packagechooser_packagechooser") == "xfce":
+-        cfg += cfgxfce
+-    elif gs.value("packagechooser_packagechooser") == "pantheon":
+-        cfg += cfgpantheon
+-    elif gs.value("packagechooser_packagechooser") == "cinnamon":
+-        cfg += cfgcinnamon
+-    elif gs.value("packagechooser_packagechooser") == "mate":
+-        cfg += cfgmate
+-    elif gs.value("packagechooser_packagechooser") == "enlightenment":
+-        cfg += cfgenlightenment
+-    elif gs.value("packagechooser_packagechooser") == "lxqt":
+-        cfg += cfglxqt
+-    elif gs.value("packagechooser_packagechooser") == "lumina":
+-        cfg += cfglumina
+-    elif gs.value("packagechooser_packagechooser") == "budgie":
+-        cfg += cfgbudgie
++    # Dawn: no desktop chooser; Plasma comes from Dawn's own modules.
+ 
+     if (
+         gs.value("keyboardLayout") is not None
+@@ -911,23 +906,12 @@
+         catenate(variables, "username", gs.value("username"))
+         catenate(variables, "fullname", fullname)
+         catenate(variables, "groups", (" ").join(['"' + s + '"' for s in groups]))
+-        if (
+-            gs.value("autoLoginUser") is not None
+-            and gs.value("packagechooser_packagechooser") is not None
+-            and gs.value("packagechooser_packagechooser") != ""
+-        ):
++        if gs.value("autoLoginUser") is not None:
+             cfg += cfgautologin
+-        elif gs.value("autoLoginUser") is not None:
+-            cfg += cfgautologintty
+-
+-    if gs.value("packagechooser_packagechooser") != "":
+-        cfg += cfgfirefox
+ 
+     # Check if unfree packages are allowed
+-    free = True
+-    if gs.value("nixos_allow_unfree"):
+-        free = False
+-        cfg += cfgunfree
++    # Dawn: unfree is allowed by Dawn's own modules (no unfree page).
++    free = False
+ 
+     cfg += cfgpkgs
+     # Use firefox as default as a graphical web browser, and add kate to plasma desktop
+@@ -1044,6 +1028,13 @@
+     # Write the configuration.nix file
+     libcalamares.utils.host_env_process_output(["cp", "/dev/stdin", config], None, cfg)
+ 
++    # Dawn: the system is a flake that follows Dawn's release branch.
++    libcalamares.utils.host_env_process_output(
++        ["cp", "/dev/stdin", os.path.join(root_mount_point, "etc/nixos/flake.nix")],
++        None,
++        dawn_install.render_flake(DAWN_URL),
++    )
++
+     status = _("Installing NixOS")
+     libcalamares.job.setprogress(INSTALL_PROGRESS_START)
+ 
+@@ -1058,12 +1049,9 @@
+     # build nixos-install command
+     nixosInstallCmd = [ "pkexec" ]
+     nixosInstallCmd.extend(generateProxyStrings())
++    nixosInstallCmd.extend(dawn_install.install_command(root_mount_point, DAWN_SRC))
+     nixosInstallCmd.extend(
+         [
+-            "nixos-install",
+-            "--no-root-passwd",
+-            "--root",
+-            root_mount_point,
+             "--log-format",
+             "internal-json",
+             # Nix requires its build directory to have no

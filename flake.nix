@@ -27,9 +27,18 @@
       # Also part of default (off unless dawn.family.enable); exported for the Task 1 interface.
       nixosModules.family = ./modules/family.nix;
 
-      packages.${system}.dawn-welcome = pkgs.callPackage ./pkgs/dawn-welcome { };
+      packages.${system} = {
+        dawn-welcome = pkgs.callPackage ./pkgs/dawn-welcome { };
+        iso = self.nixosConfigurations.iso.config.system.build.isoImage;
+      };
 
       nixosConfigurations.vm = mkSystem { modules = [ ./hosts/vm.nix ]; };
+
+      nixosConfigurations.iso = lib.nixosSystem {
+        inherit system;
+        specialArgs = { inherit nixpkgs dawnFlakeUrl; dawn = self; };
+        modules = [ ./installer/iso.nix ];
+      };
 
       checks.${system} = {
         eval = import ./tests/eval.nix { inherit self pkgs lib; };
@@ -39,6 +48,7 @@
         undo = import ./tests/undo.nix { inherit self pkgs; };
         looks = import ./tests/looks.nix { inherit self pkgs; };
         welcome = import ./tests/welcome.nix { inherit self pkgs; };
+        iso-boot = import ./tests/iso-boot.nix { inherit self pkgs nixpkgs; };
       };
     };
 }
