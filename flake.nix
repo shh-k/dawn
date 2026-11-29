@@ -1,0 +1,34 @@
+{
+  description = "Dawn: a NixOS for everyone";
+
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+
+  outputs = { self, nixpkgs }:
+    let
+      system = "x86_64-linux";
+      lib = nixpkgs.lib;
+      pkgs = nixpkgs.legacyPackages.${system};
+
+      # Where installed machines fetch updates from (the `release` branch only moves to tested tags).
+      dawnFlakeUrl = "github:shh-k/dawn/release";
+
+      # Used by installed machines' /etc/nixos/flake.nix and by our own configs.
+      mkSystem = { modules ? [ ] }:
+        lib.nixosSystem {
+          inherit system;
+          specialArgs = { inherit dawnFlakeUrl; dawn = self; };
+          modules = [ self.nixosModules.default ] ++ modules;
+        };
+    in
+    {
+      lib = { inherit mkSystem dawnFlakeUrl; };
+
+      nixosModules.default = ./modules;
+
+      nixosConfigurations.vm = mkSystem { modules = [ ./hosts/vm.nix ]; };
+
+      checks.${system} = {
+        eval = import ./tests/eval.nix { inherit self pkgs lib; };
+      };
+    };
+}
