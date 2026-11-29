@@ -40,6 +40,7 @@
 
       packages.${system} = {
         dawn-welcome = pkgs.callPackage ./pkgs/dawn-welcome { };
+        nixos-facter = pkgs.callPackage ./pkgs/nixos-facter { };
         iso = self.nixosConfigurations.iso.config.system.build.isoImage;
       };
 
@@ -53,6 +54,7 @@
 
       checks.${system} = {
         eval = import ./tests/eval.nix { inherit self pkgs lib; };
+        hardware = import ./tests/hardware.nix { inherit self pkgs lib; };
         base = import ./tests/base.nix { inherit self pkgs; };
         compat = import ./tests/compat.nix { inherit self pkgs; };
         updates = import ./tests/updates.nix { inherit self pkgs; };
