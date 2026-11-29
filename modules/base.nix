@@ -31,6 +31,13 @@ in
   };
 
   config = {
+    # Dawn's binary cache: what Dawn builds itself (App Store, NVIDIA drivers for the current kernel,
+    # Dawn's tools) is downloaded instead of compiled on each machine. cache.nixos.org stays first.
+    # The short timeout means an unreachable cache costs seconds, then Nix just builds it.
+    nix.settings.substituters = [ "https://shh-k.cachix.org" ];
+    nix.settings.trusted-public-keys = [ "shh-k.cachix.org-1:3Sdd3TEwhbKHhHjgWsXxzezvsAa5bm+0aU5R6qjcJDg=" ];
+    nix.settings.connect-timeout = 5;
+
     # Desktop
     services.desktopManager.plasma6.enable = true;
     services.displayManager.sddm = { enable = true; wayland.enable = true; };

@@ -13,6 +13,13 @@ let
   installedCfg = (self.lib.mkSystem {
     modules = [ ./fixtures/installed/hardware-configuration.nix ./fixtures/installed/configuration.nix ];
   }).config;
+  isoCfg = self.nixosConfigurations.iso.config;
+  turingCi = self.nixosConfigurations.ci-nvidia-turing.config;
+  cacheUrl = "https://shh-k.cachix.org";
+  cacheKey = "shh-k.cachix.org-1:3Sdd3TEwhbKHhHjgWsXxzezvsAa5bm+0aU5R6qjcJDg=";
+  usesCache = c: lib.elem cacheUrl c.nix.settings.substituters
+    && lib.elem cacheKey c.nix.settings.trusted-public-keys
+    && lib.elem "https://cache.nixos.org/" c.nix.settings.substituters;
   failedAssertions = c: builtins.filter (a: !a.assertion) c.assertions;
   helpEntry = familyCfg.dawn.family.helpDesktopEntry;
   checks = [
@@ -31,6 +38,10 @@ let
     { ok = installedCfg.hardware.facter.reportPath != null; msg = "mkSystem picks up facter.json beside hardware-configuration.nix"; }
     { ok = cfg.hardware.facter.reportPath == null; msg = "no facter.json: no reportPath"; }
     { ok = builtins.isString installedCfg.system.build.toplevel.drvPath; msg = "installed machine with facter.json evaluates (no hostPlatform clash)"; }
+    { ok = usesCache cfg; msg = "installed machines use the Dawn cache and still cache.nixos.org"; }
+    { ok = usesCache isoCfg; msg = "the install USB uses the Dawn cache"; }
+    { ok = cfg.nix.settings.connect-timeout <= 10; msg = "an unreachable cache can't stall updates (connect-timeout <= 10s)"; }
+    { ok = turingCi.dawn.hardware.nvidia.generation == "turing+" && turingCi.hardware.nvidia.open; msg = "ci-nvidia-turing is a Turing+ open-module machine"; }
   ];
   failed = builtins.filter (c: !c.ok) checks;
 in

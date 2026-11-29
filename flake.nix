@@ -46,6 +46,9 @@
 
       nixosConfigurations.vm = mkSystem { modules = [ ./hosts/vm.nix ]; };
 
+      # CI-only: a Turing+ NVIDIA machine, so the binary cache holds the open driver for the current kernel.
+      nixosConfigurations.ci-nvidia-turing = mkSystem { modules = [ ./hosts/vm.nix ./hosts/ci-nvidia-turing.nix ]; };
+
       nixosConfigurations.iso = lib.nixosSystem {
         inherit system;
         specialArgs = { inherit nixpkgs dawnFlakeUrl; dawn = self; };
