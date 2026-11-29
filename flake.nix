@@ -24,6 +24,8 @@
       lib = { inherit mkSystem dawnFlakeUrl; };
 
       nixosModules.default = ./modules;
+      # Also part of default (off unless dawn.family.enable); exported for the Task 1 interface.
+      nixosModules.family = ./modules/family.nix;
 
       packages.${system}.dawn-welcome = pkgs.callPackage ./pkgs/dawn-welcome { };
 

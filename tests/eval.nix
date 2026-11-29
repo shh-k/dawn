@@ -16,6 +16,7 @@ let
     { ok = cfg.system.nixos.distroId == "dawn"; msg = "distroId is dawn"; }
     { ok = cfg.boot.loader.systemd-boot.configurationLimit == 10; msg = "systemd-boot keeps 10 entries"; }
     { ok = cfg.boot.loader.grub.configurationLimit == 10; msg = "GRUB keeps 10 entries"; }
+    { ok = self ? nixosModules.family; msg = "nixosModules.family is exported"; }
     { ok = !(hasPkg cfg "rustdesk"); msg = "family off by default: no RustDesk"; }
     { ok = hasPkg familyCfg "rustdesk"; msg = "family on: RustDesk installed"; }
     { ok = (familyCfg.environment.sessionVariables.DAWN_HELP_NAME or null) == "Sam"; msg = "family on: DAWN_HELP_NAME = helper"; }
