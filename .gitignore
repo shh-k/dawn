@@ -1,3 +1,4 @@
 .superpowers/
 result*
 *.qcow2
+__pycache__/
