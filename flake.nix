@@ -30,6 +30,7 @@
       checks.${system} = {
         eval = import ./tests/eval.nix { inherit self pkgs lib; };
         base = import ./tests/base.nix { inherit self pkgs; };
+        compat = import ./tests/compat.nix { inherit self pkgs; };
       };
     };
 }
