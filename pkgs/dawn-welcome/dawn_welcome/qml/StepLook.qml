@@ -6,9 +6,11 @@ import org.kde.kirigami as Kirigami
 ColumnLayout {
     id: look
     spacing: Kirigami.Units.largeSpacing
-    property string current: "org.dawn.windows"
-    property bool dark: false
-    property int textSize: 10
+    // Start from what the desktop really is, so reopening Welcome doesn't show stale defaults.
+    readonly property var initial: backend.currentSettings()
+    property string current: initial.look
+    property bool dark: initial.dark
+    property int textSize: initial.textSize
 
     Kirigami.Heading { text: "How would you like your computer to look?"; level: 2 }
 

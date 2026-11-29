@@ -84,6 +84,49 @@ def set_color_scheme(dark, runner=run):
     return _ok(["plasma-apply-colorscheme", "BreezeDark" if dark else "BreezeLight"], runner)
 
 
+TEXT_SIZES = (10, 12, 14)
+
+
+def _config_dirs():
+    home = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+    return [home] + [Path(d) for d in os.environ.get("XDG_CONFIG_DIRS", "/etc/xdg").split(":") if d]
+
+
+def _read_kdeglobals(path):
+    """{(group, key): value} from one kdeglobals file; missing file → {}."""
+    out, group = {}, None
+    try:
+        lines = path.read_text(errors="replace").splitlines()
+    except OSError:
+        return out
+    for line in lines:
+        line = line.strip()
+        if line.startswith("[") and line.endswith("]"):
+            group = line[1:-1]
+        elif "=" in line and group is not None:
+            key, value = line.split("=", 1)
+            out.setdefault((group, key.split("[$")[0].strip()), value.strip())
+    return out
+
+
+def current_settings(config_dirs=None):
+    """What the desktop looks like now, so a reopened Welcome shows it instead of the defaults.
+    The first dir (the user's) wins, like KConfig's cascade."""
+    merged = {}
+    for d in reversed(config_dirs if config_dirs is not None else _config_dirs()):
+        merged.update(_read_kdeglobals(Path(d) / "kdeglobals"))
+    look = merged.get(("KDE", "LookAndFeelPackage"))
+    try:
+        size = int(merged.get(("General", "font"), "").split(",")[1])
+    except (IndexError, ValueError):
+        size = None
+    return {
+        "look": look if look in LOOKS else "org.dawn.windows",
+        "dark": merged.get(("General", "ColorScheme")) == "BreezeDark",
+        "textSize": size if size in TEXT_SIZES else 10,
+    }
+
+
 def set_text_size(points, runner=run):
     font = f"Noto Sans,{int(points)},-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
     return _ok(["kwriteconfig6", "--file", "kdeglobals", "--group", "General", "--key", "font", font], runner)
@@ -117,6 +160,10 @@ if QObject is not None:
         def __init__(self):
             super().__init__()
             self._installer = None
+
+        @Slot(result="QVariantMap")
+        def currentSettings(self):
+            return current_settings()
 
         @Slot(result=bool)
         def online(self):

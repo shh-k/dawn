@@ -101,3 +101,38 @@ def test_dark_switch_uses_breeze_schemes():
     set_color_scheme(True, r)
     set_color_scheme(False, r)
     assert [c[-1] for c in r.calls] == ["BreezeDark", "BreezeLight"]
+
+
+# ---- reading the current look back (reopened Welcome must show what the desktop really is) ----
+from dawn_welcome.backend import current_settings  # noqa: E402
+
+
+def _kdeglobals(path, text):
+    path.mkdir(parents=True, exist_ok=True)
+    (path / "kdeglobals").write_text(text)
+    return path
+
+
+def test_fresh_account_reads_the_system_default(tmp_path):
+    system = _kdeglobals(tmp_path / "etc", "[KDE]\nLookAndFeelPackage=org.dawn.windows\n")
+    assert current_settings([tmp_path / "home", system]) == {"look": "org.dawn.windows", "dark": False,
+                                                            "textSize": 10}
+
+
+def test_user_choice_wins_over_the_system_default(tmp_path):
+    user = _kdeglobals(tmp_path / "home", "[General]\nColorScheme=BreezeDark\n"
+                       "font=Noto Sans,14,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\n\n[KDE]\nLookAndFeelPackage=org.dawn.mac\n")
+    system = _kdeglobals(tmp_path / "etc", "[KDE]\nLookAndFeelPackage=org.dawn.windows\n")
+    assert current_settings([user, system]) == {"look": "org.dawn.mac", "dark": True, "textSize": 14}
+
+
+def test_unknown_values_fall_back_to_defaults(tmp_path):
+    user = _kdeglobals(tmp_path / "home", "[General]\nColorScheme=Oxygen\nfont=Weird\n\n"
+                       "[KDE]\nLookAndFeelPackage=org.kde.breeze.desktop\n")
+    assert current_settings([user]) == {"look": "org.dawn.windows", "dark": False, "textSize": 10}
+
+
+def test_key_in_wrong_group_is_ignored(tmp_path):
+    user = _kdeglobals(tmp_path / "home", "[Icons]\nLookAndFeelPackage=org.dawn.mac\nColorScheme=BreezeDark\n")
+    assert current_settings([user])["look"] == "org.dawn.windows"
+    assert current_settings([user])["dark"] is False
