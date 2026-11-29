@@ -1,0 +1,108 @@
+<style>
+.fw{font-family:"Inter","Noto Sans",system-ui,sans-serif}
+.fw .stage{border-radius:14px;overflow:hidden;box-shadow:0 10px 40px #0005;background:radial-gradient(120% 90% at 20% 10%,#7cc4ff 0,#3b6fd8 45%,#1f2f7a 100%);padding:28px;display:flex;justify-content:center}
+.fw .wz{width:100%;max-width:860px;background:#fbfcfe;border-radius:16px;box-shadow:0 20px 60px #0007;color:#1d2330;overflow:hidden}
+.fw .steps{display:flex;gap:6px;padding:14px 22px 0;font-size:11.5px;color:#8892a6}
+.fw .steps span{flex:1;padding-top:8px;border-top:3px solid #e1e5ee}
+.fw .steps .done{border-color:#2b6be8;color:#2b6be8}.fw .steps .now{border-color:#2b6be8;color:#1d2330;font-weight:700}
+.fw .body{padding:18px 26px 8px}
+.fw h4{margin:0;font-size:22px;color:#1d2330}.fw .sub{margin:4px 0 16px;color:#5d6679;font-size:13.5px}
+.fw .looks{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.fw .look{border:2px solid #e1e5ee;border-radius:14px;padding:10px;background:#fff;cursor:pointer}
+.fw .look.sel{border-color:#2b6be8;box-shadow:0 0 0 4px #2b6be822}
+.fw .look b{display:block;margin-top:9px;font-size:14px}.fw .look small{color:#6b7488;font-size:11.5px}
+.fw .mini{position:relative;aspect-ratio:16/10;border-radius:9px;overflow:hidden}
+.fw .m-a{background:linear-gradient(135deg,#7cc4ff,#3b5bdb)}.fw .m-b{background:linear-gradient(135deg,#ffd1a6,#8a4fa0)}.fw .m-c{background:linear-gradient(160deg,#e9f6ef,#b9ddd0)}
+.fw .mtb{position:absolute;left:0;right:0;bottom:0;height:14%;background:#f4f6fbe8;display:flex;align-items:center;gap:4%;padding:0 4%}
+.fw .mtb i{display:block;width:7%;aspect-ratio:1;border-radius:3px;background:#3b5bdb}.fw .mtb i:nth-child(2){width:26%;aspect-ratio:auto;height:50%;background:#fff;border:1px solid #d9deea}
+.fw .mtb i:nth-child(n+3){background:#ff8a3d}
+.fw .mtop{position:absolute;top:0;left:0;right:0;height:8%;background:#ffffffb0}
+.fw .mdock{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);display:flex;gap:4px;background:#ffffff80;border-radius:6px;padding:4px 6px}
+.fw .mdock i{display:block;width:12px;height:12px;border-radius:4px;background:#ff6fa8}.fw .mdock i:nth-child(2n){background:#4cc3ff}
+.fw .mtiles{position:absolute;inset:12% 8% 14%;display:grid;grid-template-columns:repeat(4,1fr);gap:6%}
+.fw .mtiles i{display:block;background:#fff;border-radius:5px;box-shadow:0 2px 5px #0001}.fw .mtiles i:last-child{background:#1d3b33}
+.fw .foot{display:flex;align-items:center;gap:10px;padding:14px 26px 18px;font-size:12.5px;color:#6b7488}
+.fw .b{border-radius:10px;padding:9px 18px;font-weight:600;font-size:13px}.fw .b.p{background:#2b6be8;color:#fff;margin-left:auto}.fw .b.s{background:#eef1f7;color:#3b4252}
+.fw .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.fw .pick{border:1.5px solid #e1e5ee;border-radius:12px;padding:10px;background:#fff;display:flex;gap:9px;align-items:center;font-size:12.5px}
+.fw .pick small{display:block;color:#8892a6;font-size:10.5px}
+.fw .pick.on{border-color:#2b6be8;background:#f3f7ff}
+.fw .chk{margin-left:auto;width:18px;height:18px;border-radius:5px;border:2px solid #cfd5e2;flex:none}
+.fw .pick.on .chk{background:#2b6be8;border-color:#2b6be8;color:#fff;font-size:12px;display:grid;place-items:center}
+.fw .ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;flex:none}
+.fw .i1{background:linear-gradient(135deg,#ff8a3d,#e8412c)}.fw .i2{background:linear-gradient(135deg,#4cc3ff,#2b74e8)}.fw .i3{background:linear-gradient(135deg,#5ee39a,#1f9e5a)}.fw .i4{background:linear-gradient(135deg,#c48bff,#7b3fe0)}
+.fw .i5{background:linear-gradient(135deg,#ffd34d,#f29a12)}.fw .i6{background:linear-gradient(135deg,#ff6fa8,#d6336c)}.fw .i7{background:linear-gradient(135deg,#7f8ca6,#4a5670)}.fw .i8{background:linear-gradient(135deg,#3ee0d0,#0f9a8f)}
+.fw .grp{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8892a6;margin:12px 0 7px}
+.fw .bundles{display:flex;gap:8px;margin-bottom:4px}.fw .bundles span{border:1.5px solid #cfd8ee;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600;color:#3b4252;background:#fff}
+.fw .bundles .on{background:#2b6be8;border-color:#2b6be8;color:#fff}
+.fw .flow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+.fw .flow div{flex:1;min-width:120px;background:var(--bg-secondary,#1e2230);border:1px solid var(--border,#333a4d);border-radius:10px;padding:10px;font-size:12px}
+.fw .flow b{display:block;font-size:13px;margin-bottom:2px}
+.fw .flow .hl{border-color:#5b8cff}
+.fw .cap{font-size:13px;font-weight:600;margin:20px 0 8px}
+</style>
+
+<div class="fw">
+<h2>The welcome app: first boot, about 2 minutes</h2>
+<p class="subtitle">It runs once after install and can be reopened any time from Settings → "Welcome &amp; Look". Two of its screens are below. Tell me what to add, cut or change.</p>
+
+<div class="flow">
+  <div><b>1 · Hello</b>Language, keyboard, time zone (detected; just press Next)</div>
+  <div><b>2 · Wi-Fi</b>Pick a network and enter the password. Skipped if already online.</div>
+  <div class="hl"><b>3 · Your look</b>Windows, Mac or Simple, with a live preview</div>
+  <div class="hl"><b>4 · Your apps</b>Tick boxes; they install in the background</div>
+  <div><b>5 · All set</b>A 20-second tour: Undo button, Get help, App Store</div>
+</div>
+
+<div class="cap">Screen 3: Choose your look</div>
+<div class="stage">
+<div class="wz">
+  <div class="steps"><span class="done">Hello</span><span class="done">Wi-Fi</span><span class="now">Your look</span><span>Your apps</span><span>All set</span></div>
+  <div class="body">
+    <h4>How would you like your computer to look?</h4>
+    <p class="sub">Pick what feels familiar. Clicking one changes your desktop right away, and you can switch again at any time.</p>
+    <div class="looks">
+      <div class="look sel"><div class="mini m-a"><div class="mtb"><i></i><i></i><i></i><i></i><i></i></div></div><b>Like Windows</b><small>Start button and taskbar at the bottom</small></div>
+      <div class="look"><div class="mini m-b"><div class="mtop"></div><div class="mdock"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><b>Like a Mac</b><small>Menu bar on top, dock at the bottom</small></div>
+      <div class="look"><div class="mini m-c"><div class="mtiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><b>Simple</b><small>Big buttons, like a tablet. Great for beginners</small></div>
+    </div>
+    <div style="display:flex;gap:18px;margin-top:14px;font-size:12.5px;color:#3b4252">
+      <span>☀ Light &nbsp;<b style="color:#2b6be8">●</b>&nbsp; ☾ Dark &nbsp;○&nbsp; Auto ○</span>
+      <span>Text size: A <b style="color:#2b6be8">A</b> <span style="font-size:16px">A</span></span>
+    </div>
+  </div>
+  <div class="foot"><span>Step 3 of 5</span><span class="b s" style="margin-left:auto">Back</span><span class="b p" style="margin-left:0">Next</span></div>
+</div>
+</div>
+
+<div class="cap">Screen 4: Pick your apps</div>
+<div class="stage" style="background:radial-gradient(110% 90% at 80% 0%,#ffd1a6 0,#f08a7a 40%,#6b3f8f 100%)">
+<div class="wz">
+  <div class="steps"><span class="done">Hello</span><span class="done">Wi-Fi</span><span class="done">Your look</span><span class="now">Your apps</span><span>All set</span></div>
+  <div class="body">
+    <h4>What will you use your computer for?</h4>
+    <p class="sub">Tap a bundle or pick individual apps. They download while you keep going, and you can add more later from the App Store.</p>
+    <div class="bundles"><span class="on">✓ Everyday</span><span>Work &amp; School</span><span>Gaming</span><span>Creative</span><span>Kids</span></div>
+    <div class="grp">Already included</div>
+    <div class="cats">
+      <div class="pick on"><div class="ico i1">F</div><div>Firefox<small>Web browser</small></div><div class="chk">✓</div></div>
+      <div class="pick on"><div class="ico i7">▤</div><div>Files<small>Your documents</small></div><div class="chk">✓</div></div>
+      <div class="pick on"><div class="ico i5">▣</div><div>Photos<small>View &amp; edit</small></div><div class="chk">✓</div></div>
+      <div class="pick on"><div class="ico i5">▶</div><div>VLC<small>Plays any video</small></div><div class="chk">✓</div></div>
+    </div>
+    <div class="grp">Popular: tick to add</div>
+    <div class="cats">
+      <div class="pick on"><div class="ico i2">Z</div><div>Zoom<small>Video calls</small></div><div class="chk">✓</div></div>
+      <div class="pick on"><div class="ico i3">S</div><div>Spotify<small>Music</small></div><div class="chk">✓</div></div>
+      <div class="pick"><div class="ico i4">L</div><div>LibreOffice<small>Word, Excel…</small></div><div class="chk"></div></div>
+      <div class="pick"><div class="ico i2">C</div><div>Chrome<small>Google's browser</small></div><div class="chk"></div></div>
+      <div class="pick"><div class="ico i4">D</div><div>Discord<small>Chat with friends</small></div><div class="chk"></div></div>
+      <div class="pick"><div class="ico i3">W</div><div>WhatsApp<small>Messages</small></div><div class="chk"></div></div>
+      <div class="pick"><div class="ico i6">S</div><div>Steam<small>Games</small></div><div class="chk"></div></div>
+      <div class="pick"><div class="ico i8">⌨</div><div>Bottles<small>Run Windows apps</small></div><div class="chk"></div></div>
+    </div>
+  </div>
+  <div class="foot"><span>⬇ 2 apps queued · about 1 min on your connection</span><span class="b s" style="margin-left:auto">Back</span><span class="b p" style="margin-left:0">Next</span></div>
+</div>
+</div>
+</div>

@@ -1,0 +1,149 @@
+<style>
+.fn{--r:10px;font-family:"Inter","Noto Sans",system-ui,sans-serif}
+.fn .desk{position:relative;aspect-ratio:16/9.4;border-radius:12px;overflow:hidden;box-shadow:0 10px 40px #0005;color:#1d2330}
+.fn .wall-a{background:radial-gradient(120% 90% at 20% 10%,#7cc4ff 0,#3b6fd8 45%,#1f2f7a 100%)}
+.fn .wall-b{background:radial-gradient(110% 90% at 80% 0%,#ffd1a6 0,#f08a7a 40%,#6b3f8f 100%)}
+.fn .wall-c{background:linear-gradient(160deg,#e9f6ef 0,#cfe9df 60%,#b9ddd0 100%)}
+.fn .ico{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;flex:none}
+.fn .i1{background:linear-gradient(135deg,#ff8a3d,#e8412c)}.fn .i2{background:linear-gradient(135deg,#4cc3ff,#2b74e8)}
+.fn .i3{background:linear-gradient(135deg,#5ee39a,#1f9e5a)}.fn .i4{background:linear-gradient(135deg,#c48bff,#7b3fe0)}
+.fn .i5{background:linear-gradient(135deg,#ffd34d,#f29a12)}.fn .i6{background:linear-gradient(135deg,#ff6fa8,#d6336c)}
+.fn .i7{background:linear-gradient(135deg,#7f8ca6,#4a5670)}.fn .i8{background:linear-gradient(135deg,#3ee0d0,#0f9a8f)}
+/* taskbar A */
+.fn .tb{position:absolute;left:0;right:0;bottom:0;height:42px;background:#f4f6fbe8;backdrop-filter:blur(10px);display:flex;align-items:center;gap:8px;padding:0 10px;border-top:1px solid #fff8}
+.fn .start{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#5aa9ff,#3b5bdb);display:grid;place-items:center;color:#fff;font-weight:800}
+.fn .search{background:#fff;border:1px solid #d9deea;border-radius:16px;padding:6px 12px;font-size:12px;color:#7a8396;width:190px}
+.fn .tray{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:12px;color:#3b4252}
+.fn .pill{background:#e6ebf5;border-radius:10px;padding:3px 8px}
+/* window */
+.fn .win{position:absolute;background:#fbfcfe;border-radius:12px;box-shadow:0 18px 50px #0006;overflow:hidden;display:flex;flex-direction:column}
+.fn .titlebar{height:30px;display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:600;color:#3b4252;background:#eef1f7;border-bottom:1px solid #e1e5ee}
+.fn .dots{margin-left:auto;display:flex;gap:6px}.fn .dots i{width:11px;height:11px;border-radius:50%;background:#cfd5e2;display:block}
+.fn .store{display:flex;flex:1;min-height:0}
+.fn .side{width:120px;background:#f3f5fa;padding:10px 8px;font-size:12px;display:flex;flex-direction:column;gap:3px;border-right:1px solid #e6e9f0}
+.fn .side div{padding:5px 8px;border-radius:7px;color:#465066}.fn .side .on{background:#dfe8ff;color:#2b4fd8;font-weight:600}
+.fn .main{flex:1;padding:12px 14px;overflow:hidden}
+.fn .bigsearch{background:#fff;border:1.5px solid #cfd8ee;border-radius:10px;padding:9px 12px;font-size:13px;color:#8892a6;margin-bottom:10px}
+.fn .hero{border-radius:10px;padding:12px 14px;color:#fff;background:linear-gradient(120deg,#3b5bdb,#7b3fe0);font-size:12px;margin-bottom:10px}
+.fn .hero b{font-size:15px;display:block}
+.fn .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fn .app{background:#fff;border:1px solid #e6e9f0;border-radius:10px;padding:8px;display:flex;gap:8px;align-items:center;font-size:11.5px}
+.fn .app small{display:block;color:#8892a6;font-size:10px}
+.fn .btn{margin-left:auto;background:#2b6be8;color:#fff;border-radius:7px;padding:3px 9px;font-size:10.5px;font-weight:600}
+.fn .btn.ok{background:#e3f6ea;color:#1f8a4c}
+.fn .toast{position:absolute;right:12px;bottom:52px;width:230px;background:#fffffff2;border-radius:10px;padding:10px 12px;font-size:11.5px;box-shadow:0 8px 24px #0004}
+.fn .toast b{display:block;font-size:12px;margin-bottom:2px}
+.fn .toast .act{display:flex;gap:6px;margin-top:6px}.fn .toast .act span{background:#eef1f7;border-radius:6px;padding:3px 8px;font-weight:600}
+/* B */
+.fn .topbar{position:absolute;top:0;left:0;right:0;height:24px;background:#ffffffb0;backdrop-filter:blur(8px);display:flex;align-items:center;gap:14px;padding:0 12px;font-size:11.5px;color:#2a2f3a}
+.fn .dock{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#ffffff80;backdrop-filter:blur(12px);border:1px solid #fff9;border-radius:16px;padding:7px 10px;display:flex;gap:9px}
+.fn .dock .ico{width:34px;height:34px;border-radius:10px;font-size:15px}
+/* C */
+.fn .home{position:absolute;inset:0;padding:22px 28px 54px;display:flex;flex-direction:column}
+.fn .greet{font-size:22px;font-weight:700;color:#1d3b33}.fn .greet small{display:block;font-size:12px;font-weight:500;color:#4c6b62;margin-top:2px}
+.fn .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px;flex:1}
+.fn .tile{border-radius:16px;background:#fff;box-shadow:0 4px 14px #1d3b3318;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#24403a}
+.fn .tile .ico{width:44px;height:44px;border-radius:13px;font-size:20px}
+.fn .tile.help{background:#1d3b33;color:#fff}
+.fn .cbar{position:absolute;left:0;right:0;bottom:0;height:40px;background:#ffffffcc;display:flex;align-items:center;padding:0 14px;gap:10px;font-size:12px;color:#24403a}
+.fn .note{font-size:12.5px;color:var(--text-secondary,#8b93a6);margin:8px 2px 0}
+.fn .tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:#2b6be822;color:#5b8cff;margin-right:6px}
+</style>
+
+<div class="fn">
+<h2>Which desktop should a brand-new user land on?</h2>
+<p class="subtitle">All three are KDE Plasma 6 underneath, just configured differently. The App Store window is the same mock in A and B so you're comparing only the layout. Click one (or say "A but with…").</p>
+
+<div class="options">
+
+<!-- A -->
+<div class="option" data-choice="a" onclick="toggleSelect(this)">
+<div class="letter">A</div>
+<div class="content" style="width:100%">
+<h3>Familiar: Windows-style taskbar</h3>
+<p>Start button, search box and pinned apps at the bottom. Nothing to learn for anyone who has used Windows.</p>
+<div class="desk wall-a" style="margin-top:10px">
+  <div class="win" style="left:9%;top:7%;width:74%;height:72%">
+    <div class="titlebar">App Store<div class="dots"><i></i><i></i><i></i></div></div>
+    <div class="store">
+      <div class="side"><div class="on">⌂ Discover</div><div>Internet</div><div>Office &amp; School</div><div>Photos &amp; Video</div><div>Games</div><div>Music</div><div>Kids</div><div style="margin-top:auto">✓ Installed</div><div>↻ Updates</div></div>
+      <div class="main">
+        <div class="bigsearch">🔍 What do you want to install? Try "zoom", "word", "minecraft"…</div>
+        <div class="hero"><b>Get set up in one click</b>Browser, Office, Zoom &amp; Spotify, the apps most people want</div>
+        <div class="grid">
+          <div class="app"><div class="ico i1">F</div><div>Firefox<small>Web browser</small></div><div class="btn ok">Open</div></div>
+          <div class="app"><div class="ico i2">Z</div><div>Zoom<small>Video calls</small></div><div class="btn">Install</div></div>
+          <div class="app"><div class="ico i3">S</div><div>Spotify<small>Music</small></div><div class="btn">Install</div></div>
+          <div class="app"><div class="ico i4">L</div><div>LibreOffice<small>Word, Excel…</small></div><div class="btn ok">Open</div></div>
+          <div class="app"><div class="ico i5">V</div><div>VLC<small>Plays any video</small></div><div class="btn">Install</div></div>
+          <div class="app"><div class="ico i6">S</div><div>Steam<small>Games</small></div><div class="btn">Install</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="toast"><b>✓ Your computer updated overnight</b>Everything's working. Something wrong?<div class="act"><span>↶ Undo update</span><span>Dismiss</span></div></div>
+  <div class="tb">
+    <div class="start">◆</div><div class="search">🔍 Search apps &amp; files</div>
+    <div class="ico i1">F</div><div class="ico i7">▤</div><div class="ico i2">⬇</div><div class="ico i6">♪</div>
+    <div class="tray"><span class="pill">🛟 Get help</span><span>📶</span><span>🔊</span><span>🔋 84%</span><span>3:04 PM</span></div>
+  </div>
+</div>
+</div></div>
+
+<!-- B -->
+<div class="option" data-choice="b" onclick="toggleSelect(this)">
+<div class="letter">B</div>
+<div class="content" style="width:100%">
+<h3>Polished: Mac-style dock</h3>
+<p>Thin top bar plus a floating dock. Looks modern and calm; Mac users feel at home, Windows users need about a minute.</p>
+<div class="desk wall-b" style="margin-top:10px">
+  <div class="topbar"><b>◆</b><span>App Store</span><span>File</span><span>Help</span><span style="margin-left:auto">🛟 Get help</span><span>📶 🔊 🔋 84%</span><span>Sun 3:04 PM</span></div>
+  <div class="win" style="left:12%;top:10%;width:76%;height:68%">
+    <div class="titlebar">App Store<div class="dots"><i></i><i></i><i></i></div></div>
+    <div class="store">
+      <div class="side"><div class="on">⌂ Discover</div><div>Internet</div><div>Office &amp; School</div><div>Photos &amp; Video</div><div>Games</div><div>Music</div><div>Kids</div><div style="margin-top:auto">✓ Installed</div><div>↻ Updates</div></div>
+      <div class="main">
+        <div class="bigsearch">🔍 What do you want to install? Try "zoom", "word", "minecraft"…</div>
+        <div class="hero"><b>Get set up in one click</b>Browser, Office, Zoom &amp; Spotify, the apps most people want</div>
+        <div class="grid">
+          <div class="app"><div class="ico i1">F</div><div>Firefox<small>Web browser</small></div><div class="btn ok">Open</div></div>
+          <div class="app"><div class="ico i2">Z</div><div>Zoom<small>Video calls</small></div><div class="btn">Install</div></div>
+          <div class="app"><div class="ico i3">S</div><div>Spotify<small>Music</small></div><div class="btn">Install</div></div>
+          <div class="app"><div class="ico i4">L</div><div>LibreOffice<small>Word, Excel…</small></div><div class="btn ok">Open</div></div>
+          <div class="app"><div class="ico i5">V</div><div>VLC<small>Plays any video</small></div><div class="btn">Install</div></div>
+          <div class="app"><div class="ico i6">S</div><div>Steam<small>Games</small></div><div class="btn">Install</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dock"><div class="ico i1">F</div><div class="ico i7">▤</div><div class="ico i2">⬇</div><div class="ico i4">L</div><div class="ico i6">♪</div><div class="ico i3">✉</div><div class="ico i8">⚙</div></div>
+</div>
+</div></div>
+
+<!-- C -->
+<div class="option" data-choice="c" onclick="toggleSelect(this)">
+<div class="letter">C</div>
+<div class="content" style="width:100%">
+<h3>Simple: big-tile home screen</h3>
+<p>Opens to large buttons named after tasks, not apps ("Video call", not "Zoom"), like a tablet. Best for grandparents and kids. A normal desktop is one click away.</p>
+<div class="desk wall-c" style="margin-top:10px">
+  <div class="home">
+    <div class="greet">Good afternoon, Margaret<small>What would you like to do?</small></div>
+    <div class="tiles">
+      <div class="tile"><div class="ico i1">◎</div>Internet</div>
+      <div class="tile"><div class="ico i3">✉</div>Email</div>
+      <div class="tile"><div class="ico i2">☎</div>Video call</div>
+      <div class="tile"><div class="ico i5">▣</div>Photos</div>
+      <div class="tile"><div class="ico i4">✎</div>Write a letter</div>
+      <div class="tile"><div class="ico i6">♪</div>Music</div>
+      <div class="tile"><div class="ico i8">⬇</div>Get more apps</div>
+      <div class="tile help"><div class="ico" style="background:#fff;color:#1d3b33">?</div>Help me</div>
+    </div>
+  </div>
+  <div class="cbar"><b>◆ Home</b><span style="opacity:.6">|</span><span>Show full desktop</span><span style="margin-left:auto">📶 🔊 🔋 84%</span><span>3:04 PM</span></div>
+</div>
+</div></div>
+
+</div>
+<p class="note"><span class="tag">Note</span>These can mix: e.g. A as the default with C offered in the welcome app as "Simple mode". The store, "Undo update" toast and "Get help" button are placeholders for later screens.</p>
+</div>
