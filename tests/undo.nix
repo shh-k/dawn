@@ -22,5 +22,13 @@ pkgs.testers.runNixOSTest {
 
     with subtest("both commands are on PATH"):
         machine.succeed("command -v dawn-undo && command -v dawn-undo-notifier")
+
+    with subtest("the Restart button calls a qdbus that exists"):
+        py = machine.succeed(
+            "grep -oE '/nix/store/[A-Za-z0-9._+-]+/libexec/dawn-undo/dawn_undo.py' "
+            "$(readlink -f $(command -v dawn-undo-notifier))").split()[0]
+        q = machine.succeed(f"grep -oE '/nix/store/[A-Za-z0-9._+-]+/bin/qdbus[0-9]*' {py} || true").strip()
+        assert q, "dawn_undo.py does not call qdbus by absolute path"
+        machine.succeed(f"test -x {q}")
   '';
 }

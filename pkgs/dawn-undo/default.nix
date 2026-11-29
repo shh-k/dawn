@@ -15,12 +15,14 @@ stdenvNoCC.mkDerivation {
 
   installPhase = ''
     install -Dm644 dawn_undo.py $out/libexec/dawn-undo/dawn_undo.py
+    substituteInPlace $out/libexec/dawn-undo/dawn_undo.py \
+      --replace-fail 'QDBUS = "qdbus"' 'QDBUS = "${kdePackages.qttools}/bin/qdbus"'
     makeWrapper ${python3}/bin/python3 $out/bin/dawn-undo \
       --add-flags "$out/libexec/dawn-undo/dawn_undo.py undo" \
       --prefix PATH : ${lib.makeBinPath [ nix ]}
     makeWrapper ${python3}/bin/python3 $out/bin/dawn-undo-notifier \
       --add-flags "$out/libexec/dawn-undo/dawn_undo.py notify" \
-      --prefix PATH : ${lib.makeBinPath [ libnotify kdePackages.qttools ]}
+      --prefix PATH : ${lib.makeBinPath [ libnotify ]}
 
     install -Dm644 /dev/stdin $out/share/polkit-1/actions/org.dawn.undo.policy <<'EOF'
     <?xml version="1.0" encoding="UTF-8"?>

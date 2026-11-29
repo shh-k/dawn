@@ -12,6 +12,7 @@ from pathlib import Path
 PROFILE = "/nix/var/nix/profiles/system"
 PKEXEC = "/run/wrappers/bin/pkexec"
 UNDO_BIN = "/run/current-system/sw/bin/dawn-undo"
+QDBUS = "qdbus"  # replaced with an absolute store path at build time
 
 
 def previous_generation(listing):
@@ -70,7 +71,7 @@ def notify():
         return
     if ask("Restart to finish undoing", "Your computer will start the previous version.",
            "restart", "Restart now"):
-        subprocess.run(["qdbus6", "org.kde.Shutdown", "/Shutdown", "logoutAndReboot"])
+        subprocess.run([QDBUS, "org.kde.Shutdown", "/Shutdown", "logoutAndReboot"])
 
 
 if __name__ == "__main__":
