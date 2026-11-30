@@ -34,6 +34,14 @@ in
     })
   ];
 
+  # A 20-minute install leaves the screen idle long enough to lock, and the live user's password is
+  # empty, which nobody would guess. The live USB never locks.
+  environment.etc."xdg/kscreenlockerrc".text = ''
+    [Daemon]
+    Autolock=false
+    LockOnResume=false
+  '';
+
   system.nixos.distroName = "Dawn";
   system.nixos.distroId = "dawn";
   nixpkgs.config.allowUnfree = true;

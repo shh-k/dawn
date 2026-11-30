@@ -39,6 +39,7 @@ let
     { ok = cfg.hardware.facter.reportPath == null; msg = "no facter.json: no reportPath"; }
     { ok = builtins.isString installedCfg.system.build.toplevel.drvPath; msg = "installed machine with facter.json evaluates (no hostPlatform clash)"; }
     { ok = usesCache cfg; msg = "installed machines use the Dawn cache and still cache.nixos.org"; }
+    { ok = lib.hasInfix "Autolock=false" (isoCfg.environment.etc."xdg/kscreenlockerrc".text or "") && lib.hasInfix "LockOnResume=false" (isoCfg.environment.etc."xdg/kscreenlockerrc".text or ""); msg = "the install USB never locks the screen (live user has no password to type)"; }
     { ok = usesCache isoCfg; msg = "the install USB uses the Dawn cache"; }
     { ok = cfg.nix.settings.connect-timeout <= 10; msg = "an unreachable cache can't stall updates (connect-timeout <= 10s)"; }
     { ok = turingCi.dawn.hardware.nvidia.generation == "turing+" && turingCi.hardware.nvidia.open; msg = "ci-nvidia-turing is a Turing+ open-module machine"; }
