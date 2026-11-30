@@ -25,24 +25,32 @@ def load_main(tmp_path, monkeypatch):
     root = tmp_path / "root"
     (root / "etc/nixos").mkdir(parents=True)
     (root / "etc/nixos/hardware-configuration.nix").write_text("{ ... }: { }\n")
-    writes, progress, modes, root_cmds = {}, [], {}, []
+    writes, progress, modes, root_cmds, warnings = {}, [], {}, [], []
 
-    def host_env_process_output(argv, _cb, data):
+    # Same signature as Calamares 3.3's binding: input must be a str (None raises TypeError there),
+    # and it returns the exit code.
+    def host_env_process_output(argv, callback=None, data="", timeout=0):
+        if not isinstance(argv, list) or not isinstance(data, str) or not isinstance(timeout, int):
+            raise TypeError("host_env_process_output(): incompatible function arguments")
         if argv[0] == "pkexec":  # commands run as root (the hardware scan)
             root_cmds.append(argv)
-            if getattr(main, "_scan_fails", False):
+            fail = getattr(main, "_scan_fails", None)
+            if fail == "raise":
                 raise subprocess.CalledProcessError(1, argv)
-            return
+            if fail == "other":
+                raise RuntimeError("binding blew up")
+            return 1 if fail == "code" else 0
         if argv[:2] == ["cp", "/dev/stdin"]:
             writes[argv[2]] = data
         else:  # Dawn's own files are written readable: install -m 0644 /dev/stdin <path>
             assert argv[:4] == ["install", "-m", "0644", "/dev/stdin"], argv
             writes[argv[4]] = data
             modes[argv[4]] = argv[2]
+        return 0
 
     utils = types.SimpleNamespace(
         gettext_path=lambda: None, gettext_languages=lambda: None,
-        warning=lambda *a: None, debug=lambda *a: None, error=lambda *a: None,
+        warning=lambda *a: warnings.append(a), debug=lambda *a: None, error=lambda *a: None,
         host_env_process_output=host_env_process_output,
     )
     gs = GS({
@@ -63,6 +71,7 @@ def load_main(tmp_path, monkeypatch):
     spec.loader.exec_module(main)
     main._test_modes = modes
     main._root_cmds = root_cmds
+    main._warnings = warnings
     return main, root, writes, progress
 
 
@@ -122,9 +131,11 @@ def test_online_writes_flake_and_installs_from_iso_copy(tmp_path, monkeypatch):
     assert main.DAWN_FACTER.startswith("/nix/store/") and main.DAWN_FACTER.endswith("/bin/nixos-facter")
 
 
-def test_failed_hardware_scan_still_installs(tmp_path, monkeypatch):
+@pytest.mark.parametrize("how", ["raise", "code", "other"])
+def test_failed_hardware_scan_still_installs(tmp_path, monkeypatch, how):
+    """The scan is never fatal, however it fails: installed systems rescan at every boot."""
     main, root, writes, _ = load_main(tmp_path, monkeypatch)
-    main._scan_fails = True
+    main._scan_fails = how
     monkeypatch.setattr(main.dawn_install, "check_network", lambda: None)
     monkeypatch.setattr(main.subprocess, "check_output", lambda *a, **k: b"")
     monkeypatch.setattr(main.subprocess, "getoutput", lambda *a, **k: "26.05.1234")
@@ -139,6 +150,7 @@ def test_failed_hardware_scan_still_installs(tmp_path, monkeypatch):
     monkeypatch.setattr(main.subprocess, "Popen", lambda argv, **kw: launched.append(argv) or Proc())
     assert main.run() is None
     assert len(main._root_cmds) == 1 and len(launched) == 1
+    assert any("hardware scan failed" in str(w) for w in main._warnings)
 
 
 def test_progress_text_says_dawn_not_nixos():

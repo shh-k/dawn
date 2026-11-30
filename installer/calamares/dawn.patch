@@ -116,7 +116,7 @@
      libcalamares.job.setprogress(0.05)
  
      try:
-@@ -1044,7 +1029,22 @@
+@@ -1044,7 +1029,25 @@
      # Write the configuration.nix file
      libcalamares.utils.host_env_process_output(["cp", "/dev/stdin", config], None, cfg)
  
@@ -129,18 +129,21 @@
 +    )
 +    # Dawn: scan the hardware into /etc/nixos/facter.json, so the first boot already has the right
 +    # drivers (NVIDIA, Broadcom Wi-Fi, Mac keyboards). Not fatal: installed systems rescan every boot.
++    # host_env_process_output's input must be a str (None is a TypeError) and it returns the exit code.
 +    try:
-+        libcalamares.utils.host_env_process_output(
-+            dawn_install.hardware_report_command(root_mount_point, DAWN_FACTER), None, None
++        code = libcalamares.utils.host_env_process_output(
++            dawn_install.hardware_report_command(root_mount_point, DAWN_FACTER)
 +        )
-+    except (subprocess.CalledProcessError, OSError) as e:
++        if code:
++            libcalamares.utils.warning("Dawn: hardware scan failed (exit {}); first boot will scan".format(code))
++    except Exception as e:  # never fatal, whatever goes wrong
 +        libcalamares.utils.warning("Dawn: hardware scan failed ({}); first boot will scan".format(e))
 +
 +    status = _("Installing Dawn")
      libcalamares.job.setprogress(INSTALL_PROGRESS_START)
  
      try:
-@@ -1058,12 +1058,9 @@
+@@ -1058,12 +1061,9 @@
      # build nixos-install command
      nixosInstallCmd = [ "pkexec" ]
      nixosInstallCmd.extend(generateProxyStrings())
